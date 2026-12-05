@@ -1,0 +1,473 @@
+================================================================================
+GRAFIKEN IN DER BACHELORARBEIT (R Markdown + jss.cls)
+Schwächen der Forschungsarbeit mit Fundstelle + Tipps zur Umsetzung
+================================================================================
+
+Aufbau dieser Datei
+  TEIL A  Wo genau die Schwächen in der Forschungsarbeit lagen (mit Beispielen)
+  TEIL B  Tipps für die Bachelorarbeit (mit Code zum Kopieren)
+  TEIL C  Checkliste vor dem Knit / vor der Abgabe
+
+Grundlage von Teil A ist die Datei Forschungsarbeit_Bui_Minh.tex. Die Bachelor-
+arbeit-Rmd habe ich nicht gesehen. Die Ursachen gelten dort aber genauso, wenn
+Abbildungen auf dieselbe Art geschrieben werden.
+
+
+================================================================================
+TEIL A: SCHWÄCHEN IN DER FORSCHUNGSARBEIT (KONKRETE FUNDSTELLEN)
+================================================================================
+
+A1. Bilder werden verzerrt (Höhe UND Breite gleichzeitig angegeben)
+--------------------------------------------------------------------------------
+Problem:
+  Wer bei \includegraphics gleichzeitig height= und width= angibt, zwingt das
+  Bild in genau diese Maße. Ohne keepaspectratio wird es gestaucht oder gedehnt.
+
+Fundstellen im Code:
+  - Long Assay 1, 60 °C (Abb. D940_L_L):
+      \includegraphics[page=48, height=4cm, width=\textwidth, clip, trim=...]
+  - Long Assay 1, 68 °C (Abb. D932_combined):
+      \includegraphics[page=7, height=4cm, clip, trim=..., width=\textwidth]
+      \includegraphics[page=7, height=5cm, width=0.75\textwidth, clip, ...]
+  - Long Assay 2 (60 °C und 68 °C), Long Assay 3 (60 °C und 68 °C):
+      height=4cm bzw. height= 4cm zusammen mit width=\textwidth / width=1\textwidth
+      und height=5cm mit width=0.75\textwidth
+  - Gele Long Assay 3 (Abb. D932_DQ7_GEL_68):
+      \includegraphics[page=35, height= 6cm, ..., width=\textwidth]
+
+Zusätzliche, versteckte Ursache (bitte prüfen):
+  Die Klasse jss.cls enthält die Zeile
+      \setkeys{Gin}{width=0.8\textwidth}
+  Das ist eine Standardbreite für JEDES \includegraphics. Gibt man dann nur
+  height= an (z. B. Abb. D940_K_K_and_K_L: [page=48, height=4cm, clip, ...]),
+  gilt die Standardbreite 0.8\textwidth zusätzlich, und das Bild wird ebenfalls
+  verzerrt (bzw. ragt aus der Unterabbildung heraus). Die Bachelorarbeit-
+  Klasse hat dieselbe Zeile.
+
+Lösung: siehe Tipp B4.
+
+
+A2. Zuschnitt über trim= aus einem Sammel-PDF
+--------------------------------------------------------------------------------
+Problem:
+  Fast alle Gele und qPCR-Kurven sind Seiten aus zwei großen PDFs
+  (Forschungsarbeit_Bilder, Forschungsarbeit_Bilder_2). Der Ausschnitt wird
+  jedes Mal neu mit page= und trim= berechnet.
+
+Fundstellen:
+  - Abb. D902_Gel:        page=8,  trim=0.2cm 8.5cm 16cm 0.1cm
+  - Abb. D907_D904_D920:  page=17, trim=0.2cm 8cm 5cm 0cm
+  - Abb. D920_gDNA:       page=28, trim=3cm 9.4cm 16.5cm 2cm
+  - Abb. D940_L_L:        page=48, trim=2.5cm 9.2cm 16.8cm 0.7cm
+  - Abb. D942_...:        trim=2.9cm 9.65cm 17.15cm 0.5cm usw.
+  - Abb. D932_F_...:      trim=18cm 1.5cm 0cm 2cm
+
+Warum das ein Pitfall ist:
+  Die trim-Werte sind auf den Millimeter von Hand eingestellt und hängen von der
+  Seitengröße des Sammel-PDFs ab. Ändert sich das PDF (neue Seiten, anderer
+  Export), verrutschen ALLE Ausschnitte. Außerdem sieht man im Dateisystem nicht,
+  welcher Ausschnitt gemeint ist.
+
+Lösung: siehe Tipp B6.
+
+
+A3. Doppelt vergebene Labels
+--------------------------------------------------------------------------------
+Problem:
+  Ein \label darf nur einmal vorkommen. Kommt es zweimal vor, meldet LaTeX
+  "multiply defined", und \ref zeigt auf die falsche Abbildung.
+
+Fundstellen (Long Assay 2, jeweils im 60 °C- UND im 68 °C-Block):
+  - fig:D942_DQ2.2(-)_gDNA_FAM
+  - fig:D942_DQ2.2(-)_gDNA_CY5
+  - fig:D942_DQ2.2(-)_Genotype_60      (im 68 °C-Block, obwohl dort 68 °C gemeint ist)
+  - fig:D942_DQ2.2(-)_qPCR_60          (ebenfalls in beiden Blöcken)
+
+Weitere Label-Probleme:
+  - fig:D942_DQ7_68 steht an der 60 °C-Abbildung von Long Assay 3 (Name sagt 68).
+  - Die Label enthalten Sonderzeichen: Klammern und Punkte, z. B.
+    "fig:D942_DQ2.2(-)_gDNA_FAM". Das ist mit hyperref riskant.
+  - Namen wie fig:D932_E_0.5 oder fig:D932_F_1 sagen nichts über den Inhalt aus.
+
+Hinweis zur Korrektur: In meiner letzten Chat-Antwort hatte ich fig:D932_DQ7_68
+als doppelt genannt. Das stimmt nicht. Es ist nur falsch benannt (siehe oben),
+nicht doppelt vergeben.
+
+Lösung: siehe Tipp B8.
+
+
+A4. Falsche oder kopierte Beschriftungen
+--------------------------------------------------------------------------------
+  - Long Assay 1, 68 °C (Abb. D932_combined):
+      Panel (b) hat das Label ..._CY5, trägt aber die Caption
+      "FAM channel Long Assay 1 with short probe at 68 °C".
+      Panel (c) (Genotyping) hat DIESELBE Caption wie (b).
+      "with short probe" stimmt außerdem nicht, die Abbildung zeigt das
+      vollständige Long Assay 1.
+  - Long Assay 3, 68 °C (Abb. D932_DQ7_68):
+      Panel (c) heißt "Genotyping Long Assay 1 at 68°C", gehört aber zu
+      Long Assay 3.
+  - Gele Long Assay 3 (Abb. D932_DQ7_GEL_68):
+      Die Unterbilder heißen "FAM channel" und "CY5 channel", sind aber
+      Gelbilder. Die Gesamtcaption nennt nur gDNA, der Text beschreibt aber
+      gDNA UND Blut.
+  - Short Assay 1, 68 °C (Abb. D920_gDNA):
+      Caption "... Long Assay 1 at 68°C ... in gDNA", obwohl der Abschnitt
+      und die Schwesterabbildung D920_Blut "Short Assay 1" heißen.
+  - Abb. D947 / D932_E_68 (Gel Long Assay 2, 68 °C):
+      Kurztitel in eckigen Klammern: "qPCR Analysis Results ... in gDNA",
+      Haupttext: "Gel Electrophoresis ...". Der Kurztitel landet im
+      Abbildungsverzeichnis und widerspricht der Abbildung.
+  - Abb. D920_Blut:  \caption[qPCR  ]{...}   Kurztitel ist praktisch leer.
+  - Abb. D940_K_K_and_K_L:  "CY5 channel Short Assay 1 at 60° ($T_a$)"
+      (es fehlt das "C" bei 60°).
+
+Ursache: Caption wurde beim Kopieren eines Blocks nicht angepasst.
+
+
+A5. Falsche oder fehlende Verweise im Text
+--------------------------------------------------------------------------------
+  - Discussion: "(cf.~Table \ref{tab:Assays_Overview}, Table \ref{fig:D907_D904_D920})"
+      Das zweite Label gehört zu einer ABBILDUNG, steht aber hinter "Table".
+  - Results: "The gels \ref{fig:D907_D904_D920} that were performed ..."
+      Nur die Nummer, ohne das Wort "Figure".
+  - Discussion: "... at 60 °C ($T_a$) \ref{fig:D940_K_K_Genotyping}."
+      Ebenfalls nur eine nackte Nummer.
+  - Methods: "... can be seen in \ref{PCR_Experimental_Setup}."
+      Das Label heißt tab:PCR_Experimental_Setup, das Präfix tab: fehlt.
+      Ergebnis: Verweis wird zu "??".
+  - Methods: "(...Table \ref{tab:TaqMan_Full_Project_Overview})." mit einer
+      überzähligen schließenden Klammer.
+
+
+A6. Abbildungen werden im Text nicht referenziert
+--------------------------------------------------------------------------------
+Die meisten Abbildungen haben keinen einzigen \ref im Text, z. B.:
+  - fig:Flowchart_Methods   (Methodenflussdiagramm)
+  - fig:The Tag SNP Approach
+  - fig:D902_Gel
+  - fig:D947_Gel
+  - die beiden R-Plots (unnamed-chunk-1, efficiency-individual-mixes)
+Eine Abbildung, die im Text nicht genannt wird, wirkt in einer wissenschaft-
+lichen Arbeit verloren. Im Text sollte stehen, was man dort sehen soll.
+
+
+A7. Dateinamen mit Leerzeichen und Sonderzeichen, absolute Pfade
+--------------------------------------------------------------------------------
+  - \includegraphics{The Tag SNP Approach}                  (Leerzeichen)
+  - \includegraphics{rs2395182-Forschungsarbeit-sequence (1)} (Leerzeichen, Klammer)
+  - \graphicspath{{C:/Users/chaos/OneDrive/Desktop/Attomol/Forschungsarbeit/...}}
+  - \svgpath{{C:/Users/chaos/...}}
+Folge: Das Projekt läuft nur auf einem Rechner. Genau das gleiche Muster hat
+schon bei der .bib-Datei ("Bachelorarbeit Literatur.bib") den Fehler
+ausgelöst.
+
+
+A8. R-Plots: unbenannte Chunks, unterschiedliche Breiten
+--------------------------------------------------------------------------------
+  - Erster Chunk ohne Namen -> Label "fig:unnamed-chunk-1", nicht lesbar und
+    nicht stabil (ändert sich, sobald davor ein Chunk eingefügt wird).
+  - Erster Plot: \includegraphics[width=0.8\linewidth]{...}
+    Zweiter Plot: \includegraphics{...} ohne Breite -> es gilt die Klassen-
+    Standardbreite 0.8\textwidth. Beide wirken ähnlich, sind aber nicht
+    gleich definiert.
+  - Die Beschriftung "(for data points of single mix see Appendix)" ohne
+    Verweis auf die Anhang-Abbildung.
+
+
+A9. Uneinheitliche Größen und Layout
+--------------------------------------------------------------------------------
+  - Breiten: 0.45, 0.48, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 1 \textwidth
+  - Höhen: 4 cm, 5 cm, 6 cm (teils ohne Höhe)
+  - \captionsetup{width=\linewidth} steht nur in einem Teil der Unterbilder
+  - Platzierung fast überall [H], aber Abb. D947_Gel hat [htbp]
+  - Mal \vspace{0.5cm}, mal nichts zwischen den Unterbildern
+
+
+================================================================================
+TEIL B: TIPPS FÜR DIE BACHELORARBEIT (MIT BEISPIELEN)
+================================================================================
+
+B1. Ordnerstruktur
+--------------------------------------------------------------------------------
+Alles liegt im Ordner der Rmd (dort suchen Pandoc, knitr und LaTeX):
+
+  Bachelorarbeit_Bui_Chi_Simon_Minh/
+  |-- Bachelorarbeit_Bui_Chi_Simon_Minh.Rmd
+  |-- jss.cls, jss.bst, references.bib
+  |-- Packages.txt, JSS_Fixes.txt, Table_of_Content.txt, Metadaten.txt
+  |-- Pictures/
+      |-- Gele/
+      |-- qPCR/
+      |-- Schemata/
+      |-- Original/      (Sammel-PDFs, werden NICHT direkt eingebunden)
+
+
+B2. Dateinamen
+--------------------------------------------------------------------------------
+Regel: nur Buchstaben, Ziffern, Bindestrich. Keine Leerzeichen, Klammern,
+Punkte (außer vor der Endung), Umlaute oder Unterstriche.
+
+  schlecht:  The Tag SNP Approach.pdf
+             rs2395182-Forschungsarbeit-sequence (1).pdf
+  gut:       tag-snp-approach.pdf
+             sequenz-rs2395182.pdf
+
+Schema für Ergebnisbilder:
+  <typ>-<assay>-<temperatur>-<matrix>-<kanal>.png
+  Beispiele:
+  gel-assay1-short-68C-gdna.png
+  qpcr-assay2-long-60C-gdna-fam.png
+  genotyp-assay3-long-60C-gdna.png
+
+
+B3. Relative Pfade statt absoluter Pfade
+--------------------------------------------------------------------------------
+In JSS_Fixes.txt (statt der C:/Users/...-Zeilen):
+
+  \graphicspath{{Pictures/}{Pictures/Gele/}{Pictures/qPCR/}{Pictures/Schemata/}}
+
+Jeder Ordner steht in eigenen geschweiften Klammern, mit abschließendem "/".
+Das Paket svg (\svgpath) streichen: Es braucht Inkscape und --shell-escape und
+läuft beim Knit meist nicht. SVG-Dateien vorher in PDF umwandeln.
+
+
+B4. Verzerrung dauerhaft verhindern
+--------------------------------------------------------------------------------
+In JSS_Fixes.txt (nach den Paketen) ergänzen:
+
+  \setkeys{Gin}{keepaspectratio}
+
+Damit werden Bilder auch dann proportional skaliert, wenn height= UND width=
+angegeben sind oder die Klassen-Standardbreite 0.8\textwidth mitwirkt.
+
+Zusätzlich die Regel: pro Bild nur EINE Größenangabe, und zwar die Breite.
+
+  falsch:  \includegraphics[height=4cm, width=\textwidth]{...}
+  richtig: \includegraphics[width=\textwidth]{...}
+
+
+B5. Standard-Chunk für Bilder (include_graphics)
+--------------------------------------------------------------------------------
+Einmal im Setup-Chunk:
+
+  ```{r setup, include=FALSE}
+  knitr::opts_chunk$set(
+    echo = FALSE, warning = FALSE, message = FALSE,
+    fig.align = "center", fig.pos = "H", out.width = "80%", dpi = 300
+  )
+  ```
+
+Dann für jede Abbildung:
+
+  ```{r gel-assay1-short-60C, fig.cap="Gelelektrophorese von Short Assay 1 bei 60 °C (gDNA).", fig.scap="Gel Short Assay 1, 60 °C"}
+  knitr::include_graphics("Pictures/Gele/gel-assay1-short-60C-gdna.png")
+  ```
+
+Wichtig:
+  - Der Chunk-Name wird zum Label: fig:gel-assay1-short-60C
+  - Chunk-Namen mit Bindestrichen schreiben, nie mit Unterstrichen.
+  - fig.scap ist der Kurztitel für das Abbildungsverzeichnis.
+  - Im Text verweisen: Abbildung~\ref{fig:gel-assay1-short-60C}
+
+
+B6. Ausschnitte einmalig zuschneiden statt trim=
+--------------------------------------------------------------------------------
+Statt in LaTeX bei jedem Einbinden zu trimmen, den Ausschnitt EINMAL in R
+erzeugen und als eigene Datei speichern. Danach wird die Datei wie ein ganz
+normales Bild eingebunden.
+
+  library(magick)
+  # Seite 28 aus dem Sammel-PDF einlesen (Auflösung 300 dpi)
+  seite <- image_read_pdf("Pictures/Original/Bilder.pdf", pages = 28, density = 300)
+  info  <- image_info(seite)                 # Breite/Höhe in Pixeln
+  # Ausschnitt: "BreitexHöhe+x+y"  (x, y = linke obere Ecke)
+  ausschnitt <- image_crop(seite, "1800x1200+250+300")
+  image_write(ausschnitt, "Pictures/qPCR/qpcr-assay1-short-68C-gdna-fam.png")
+
+Vorteil: Der Zuschnitt ist reproduzierbar, im Dateisystem sichtbar und
+unabhängig von der Seitengröße des Sammel-PDFs. Wer die Pixelwerte nicht
+kennt, probiert sie mit image_crop() und schaut sich das Ergebnis mit
+print(ausschnitt) an.
+
+Alternative ohne R: das Bild direkt in der Quellsoftware (Aria) oder in einem
+Bildprogramm exportieren, statt aus einem PDF auszuschneiden.
+
+
+B7. Mehrteilige Abbildungen (a, b, c)
+--------------------------------------------------------------------------------
+Variante 1 (empfohlen, wenn die Teile in R entstehen): mit patchwork zu EINER
+Datei zusammenfügen, dann gibt es eine Caption und ein Label.
+
+  library(ggplot2); library(patchwork)
+  p_fam <- ggplot(...) + theme_classic(base_size = 11)
+  p_cy5 <- ggplot(...) + theme_classic(base_size = 11)
+  p_fam + p_cy5 + plot_annotation(tag_levels = "a")
+
+  ```{r qpcr-assay2-long-60C, fig.width=7, fig.height=3.5, fig.cap="qPCR Long Assay 2 bei 60 °C: (a) FAM-Kanal, (b) CY5-Kanal."}
+  p_fam + p_cy5 + plot_annotation(tag_levels = "a")
+  ```
+
+Variante 2 (fertige Bilder): zusammenfügen mit magick
+
+  a <- image_read("Pictures/qPCR/qpcr-assay2-long-60C-gdna-fam.png")
+  b <- image_read("Pictures/qPCR/qpcr-assay2-long-60C-gdna-cy5.png")
+  image_write(image_append(c(a, b)), "Pictures/qPCR/qpcr-assay2-long-60C-gdna-beide.png")
+
+Variante 3 (LaTeX-Unterabbildungen, wie in der Forschungsarbeit): dann
+EIN festes Gerüst für ALLE Abbildungen, mit eindeutigen Labels:
+
+  \begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+      \includegraphics[width=\textwidth]{qpcr-assay2-long-60C-gdna-fam}
+      \caption{FAM-Kanal}
+      \label{fig:assay2-long-60C-fam}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+      \includegraphics[width=\textwidth]{qpcr-assay2-long-60C-gdna-cy5}
+      \caption{CY5-Kanal}
+      \label{fig:assay2-long-60C-cy5}
+    \end{subfigure}
+    \caption{qPCR Long Assay 2 bei 60 °C (gDNA).}
+    \label{fig:assay2-long-60C}
+  \end{figure}
+
+Nicht verwenden: fig.subcap in knitr. Es erzeugt \subfloat aus dem Paket
+subfig, das mit subcaption (in Packages.txt geladen) kollidiert.
+
+
+B8. Labels: ein festes Schema
+--------------------------------------------------------------------------------
+Schema:  fig:<assay>-<variante>-<temperatur>-<matrix>-<inhalt>
+  fig:assay1-short-60C-gdna-gel
+  fig:assay1-long-68C-gdna-fam
+  fig:assay2-long-60C-gdna-genotyp
+
+Regeln:
+  - nur Kleinbuchstaben, Ziffern, Bindestrich
+  - keine Klammern, Punkte, Leerzeichen, Unterstriche
+  - jedes Label genau einmal (Prüfung in Teil C)
+  - das Label beschreibt den Inhalt, nicht die interne Laufnummer (D942 ...)
+  - Label und Caption beim Kopieren IMMER gemeinsam anpassen
+
+
+B9. Verweise im Text
+--------------------------------------------------------------------------------
+Immer "Abbildung" bzw. "Tabelle" plus geschützte Leerstelle:
+
+  Abbildung~\ref{fig:assay1-short-60C-gdna-gel}
+  Tabelle~\ref{tab:oligos}
+
+Bei Unterabbildungen: Abbildung~\ref{fig:assay2-long-60C}a oder
+\ref{fig:assay2-long-60C-fam} (hyperref erzeugt dann "a" bzw. die Nummer).
+
+Faustregel: Jede Abbildung wird im Text mindestens einmal genannt, und der Satz
+sagt, was man sieht.
+
+  schlecht:  "... displays the NTC lane."          (ohne Verweis)
+  gut:       "Abbildung~\ref{fig:assay1-short-60C-gdna-gel} zeigt die NTC-Spur
+              neben zwei gDNA-Proben; alle Proben außer der NTC zeigen eine
+              Bande bei ca. 125 bp."
+
+
+B10. Captions
+--------------------------------------------------------------------------------
+Regeln:
+  1. Beschriftung steht UNTER der Abbildung (Tabellen: darüber).
+  2. Ein Satz, der sagt, WAS, WELCHE Bedingung und WELCHE Probe zeigt.
+  3. Bei langen Captions einen Kurztitel mit fig.scap (R-Chunk) oder
+     \caption[Kurztitel]{Langer Text} (LaTeX) setzen. Der Kurztitel steht im
+     Abbildungsverzeichnis und muss zur Abbildung passen.
+  4. Abbildungs- und Tabellenbeschriftung in gleicher Schrift:
+       in JSS_Fixes.txt:  \captionsetup{font=small}
+  5. Beim Kopieren eines Blocks Caption, Label, Dateiname und Text ALLE
+     vergleichen (siehe A4).
+
+Beispiel:
+  fig.cap = "qPCR-Amplifikationskurven von Long Assay 1 bei 68 °C in gDNA:
+             (a) FAM-Kanal, (b) CY5-Kanal. Nur Probe 1 zeigt ein Signal."
+
+
+B11. Querformat-Abbildungen
+--------------------------------------------------------------------------------
+pdflscape ist geladen. Eine breite Abbildung (z. B. ein Flussdiagramm):
+
+  \begin{landscape}
+  ```{r flussdiagramm, fig.cap="Ablauf der Methoden."}
+  knitr::include_graphics("Pictures/Schemata/flussdiagramm-methoden.pdf")
+  ```
+  \end{landscape}
+
+Tipp: Ein Chunk in der landscape-Umgebung erzeugt ein Gleitobjekt; mit
+fig.pos="H" bleibt es an Ort und Stelle. Funktioniert es nicht, die Abbildung
+direkt mit \begin{figure}[H] ... \end{figure} schreiben.
+
+
+B12. R-Plots einheitlich gestalten
+--------------------------------------------------------------------------------
+  - Jeder Chunk bekommt einen Namen und ein fig.cap.
+  - Gleiche fig.width / fig.height für alle Plots (z. B. 6 x 4 Zoll).
+  - Gleiches Theme und gleiche Schriftgröße:
+       theme_set(theme_classic(base_size = 11))
+    einmal im Setup-Chunk.
+  - Lineare Achsen mit echten Werten (wie in deinen Präferenzen).
+  - out.width nicht über 100 % wählen, sonst wird die Schrift mitskaliert.
+  - Im Text auf jeden Plot verweisen (siehe B9).
+
+Beispiel:
+  ```{r pcr-effizienz-mixe, fig.width=6, fig.height=4, fig.cap="PCR-Effizienz der drei Mastermixe."}
+  ggplot(daten, aes(x = log10_konz, y = cq, colour = mix)) +
+    geom_point() + geom_smooth(method = "lm", se = FALSE)
+  ```
+
+
+B13. Anhang-Abbildungen auf mehrere Seiten verteilen
+--------------------------------------------------------------------------------
+In der Forschungsarbeit wurde dafür \ContinuedFloat genutzt (funktioniert, wenn
+das Paket caption geladen ist). Einfacher: jede Abbildung als eigener Chunk mit
+eigener Caption. Nur wenn die Teile wirklich eine Abbildung bilden
+(z. B. Gelserie), \ContinuedFloat verwenden.
+
+
+================================================================================
+TEIL C: CHECKLISTE
+================================================================================
+
+Vor dem Knit
+  [ ] Alle Bilder liegen in Pictures/ (relative Pfade, keine C:/Users/...)
+  [ ] Dateinamen ohne Leerzeichen, Klammern, Umlaute, Unterstriche
+  [ ] \setkeys{Gin}{keepaspectratio} in JSS_Fixes.txt
+  [ ] Jeder Chunk mit Abbildung hat einen Namen und fig.cap
+  [ ] Pro Bild nur out.width bzw. width angegeben, nie zusätzlich height
+
+Nach dem Knit (mit keep_tex: true)
+  Doppelte Labels finden (in R):
+
+    tex <- readLines("Bachelorarbeit_Bui_Chi_Simon_Minh/Bachelorarbeit_Bui_Chi_Simon_Minh.tex")
+    lab <- unlist(regmatches(tex, gregexpr("\\\\label\\{[^}]*\\}", tex)))
+    lab[duplicated(lab)]          # sollte character(0) liefern
+
+  Unaufgelöste Verweise und doppelte Labels im Log finden:
+
+    log <- readLines("Bachelorarbeit_Bui_Chi_Simon_Minh/Bachelorarbeit_Bui_Chi_Simon_Minh.log")
+    grep("multiply defined|undefined|Overfull", log, value = TRUE)
+
+  Abbildungen ohne Verweis im Text finden:
+
+    fig  <- sub("\\\\label\\{(.*)\\}", "\\1", grep("\\\\label\\{fig:", tex, value = TRUE))
+    refs <- unlist(regmatches(tex, gregexpr("\\\\ref\\{fig:[^}]*\\}", tex)))
+    setdiff(trimws(fig), sub("\\\\ref\\{(.*)\\}", "\\1", refs))
+
+Im fertigen PDF prüfen
+  [ ] Keine "??" im Text (Verweise aufgelöst)
+  [ ] Bilder nicht gestaucht oder gedehnt (Kreise bleiben Kreise, Schrift
+      in Abbildungen nicht verzerrt)
+  [ ] Beschriftung passt zum Bild, zum Label und zum Abschnitt
+  [ ] Jede Abbildung ist im Text genannt
+  [ ] Abbildungs- und Tabellenbeschriftung sehen gleich aus
+  [ ] Bildgrößen wirken im ganzen Dokument einheitlich
+
+================================================================================
+Ende der Datei
+================================================================================

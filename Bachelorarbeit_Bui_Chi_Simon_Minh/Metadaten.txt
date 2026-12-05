@@ -1,0 +1,4 @@
+\newcommand{\Matrikelnummer}[1]{\def\@Matrikelnummer{#1}}
+\newcommand{\Einreichungsdatum}[1]{\def\@Einreichungsdatum{#1}}
+\newcommand{\ExternerGutachter}[1]{\def\@ExternerGutachter{#1}}
+\newcommand{\InternerGutachter}[1]{\def\@InternerGutachter{#1}}

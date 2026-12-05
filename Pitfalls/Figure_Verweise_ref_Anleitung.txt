@@ -1,0 +1,513 @@
+================================================================================
+ABBILDUNGEN, TABELLEN UND GLEICHUNGEN VERLINKEN MIT \label UND \ref
+Erklärt am Beispiel der Forschungsarbeit, mit Verbesserungen für die Bachelorarbeit
+================================================================================
+
+Inhalt
+  TEIL 1  Das Prinzip in 5 Regeln
+  TEIL 2  Was in der Forschungsarbeit schon richtig war
+  TEIL 3  Was in der Forschungsarbeit falsch war (Vorher / Nachher)
+  TEIL 4  Umsetzung in R Markdown (Chunks, LaTeX-Blöcke, Tabellen, Abschnitte)
+  TEIL 5  Komfort: \autoref und deutsche/englische Namen
+  TEIL 6  Gute Verweissätze (Beispiele aus der Forschungsarbeit umgeschrieben)
+  TEIL 7  Prüfen, ob alle Verweise stimmen
+
+Grundlage ist die Datei Forschungsarbeit_Bui_Minh.tex. Die Bachelorarbeit-Rmd
+habe ich nicht gesehen.
+
+
+================================================================================
+TEIL 1: DAS PRINZIP IN 5 REGELN
+================================================================================
+
+Ein Verweis besteht immer aus zwei Teilen, die zueinander passen müssen:
+
+  1. DAS ZIEL      \label{fig:mein-name}    steht in der Abbildung, NACH \caption
+  2. DER VERWEIS   Abbildung~\ref{fig:mein-name}    steht im Text
+
+LaTeX setzt für \ref nur die NUMMER ein ("3"). Das Wort "Abbildung" muss man
+selbst davorschreiben. Ändert sich die Reihenfolge der Abbildungen, ändern sich
+die Nummern automatisch. Genau dafür gibt es \ref.
+
+Regel 1: \label immer direkt NACH \caption.
+  Das Label übernimmt die Nummer, die der \caption gerade vergeben hat. Steht
+  es davor, zeigt es auf die vorherige Nummer oder auf den Abschnitt.
+
+    richtig:   \caption{Gel Assay 1}\label{fig:gel-assay1}
+    falsch:    \label{fig:gel-assay1}\caption{Gel Assay 1}
+
+Regel 2: Jedes Label darf nur EINMAL vorkommen.
+  Sonst meldet LaTeX "multiply defined", und der Verweis zeigt auf die falsche
+  Abbildung.
+
+Regel 3: Das Präfix sagt, was gemeint ist, und gehört zum Namen.
+  fig:   Abbildung        tab:   Tabelle
+  eq:    Gleichung        sec:   Abschnitt
+  Das Präfix ist nur eine Konvention. Es schützt aber vor Verwechslungen
+  (siehe Teil 3, Fehler 3 und 4).
+
+Regel 4: Vor \ref steht das Wort und eine geschützte Leerstelle (~).
+    Abbildung~\ref{fig:gel-assay1}      -> "Abbildung 3"
+  Die Tilde verhindert, dass zwischen "Abbildung" und "3" ein Zeilenumbruch
+  entsteht.
+
+Regel 5: Zweimal kompilieren.
+  Beim ersten Durchlauf schreibt LaTeX die Nummern in die .aux-Datei, beim
+  zweiten liest es sie. rmarkdown erledigt das automatisch. Erscheinen im PDF
+  trotzdem "??", ist das Label falsch geschrieben oder die .aux ist veraltet
+  (dann .aux, .out, .toc löschen und neu knitten).
+
+
+================================================================================
+TEIL 2: WAS IN DER FORSCHUNGSARBEIT SCHON RICHTIG WAR
+================================================================================
+
+(a) Tabelle mit Label nach der Caption, im Text mit Wort + Nummer
+    Im Quelltext:
+      \caption{Overview of Assays 1, 2, and 3 - Detailed Nomenclature and Sequences}
+      \label{tab:Assays_Overview}
+    Im Text (Abschnitt "Assays design"):
+      "(cf.~Table \ref{tab:Assays_Overview})"
+    Das ergibt "(cf. Table 5)". Aufbau: Wort, ~, \ref.
+
+(b) Mehrere Verweise in einem Satz (Beschriftung des Flussdiagramms)
+      "... exact procedure can be seen in Table \ref{tab:Assays_Overview},
+       Table \ref{tab:PCR_Experimental_Setup} and Table \ref{tab:PCR_Protocol}."
+    Jeder Verweis hat sein eigenes Wort "Table". Das ist korrekt.
+
+(c) Gleichungen
+      \begin{equation} ... \label{Equation_3} \end{equation}
+    Im Text: "we obtain equation \ref{Equation_3}".
+    Funktioniert. Üblicher ist es, Gleichungsverweise mit \eqref{...} zu
+    schreiben (setzt automatisch Klammern: "(3)") und das Präfix eq: zu
+    verwenden (eq:cq-shift statt Equation_3).
+
+(d) Verweis auf eine Abbildung im Anhang
+      "See Figure \ref{fig:Gel_Zusammenfassung} for the original gels."
+    Richtiges Wort, richtiges Präfix, korrektes Label. So soll es überall sein.
+
+(e) Verweis aus einer Beschriftung auf eine andere Abbildung
+    Unter Abbildung D907_D904_D920 steht
+      "See Figure \ref{fig:Gel_Zusammenfassung} for the original gels."
+    Verweise in Beschriftungen sind erlaubt.
+
+
+================================================================================
+TEIL 3: WAS IN DER FORSCHUNGSARBEIT FALSCH WAR (VORHER / NACHHER)
+================================================================================
+
+FEHLER 1: Nur die Nummer, ohne Wort
+--------------------------------------------------------------------------------
+Fundstelle (Results, Short Assay 1 bei 68 °C):
+  VORHER:  "The gels \ref{fig:D907_D904_D920} that were performed are comparing ..."
+  Im PDF:  "The gels 4 that were performed ..."   <- "4" allein ist unklar
+  NACHHER: "The gels in Figure~\ref{fig:assay1-short-68C-gel-vergleich} that were
+            performed are comparing ..."
+
+Fundstelle (Discussion, Probe length effect):
+  VORHER:  "It showed considerable fluroesscence at 60 °C (\(T_a\))
+            \ref{fig:D940_K_K_Genotyping}."
+  NACHHER: "It showed considerable fluorescence at 60 °C
+            (Figure~\ref{fig:assay1-short-60C-genotyp})."
+
+Fundstelle (Assays design):
+  VORHER:  "... referred to by standardized names throughout this paper
+            (\ref{tab:Assays_Overview})."
+  NACHHER: "... (Table~\ref{tab:assays-overview})."
+
+
+FEHLER 2: Label ohne Präfix -> der Verweis wird zu "??"
+--------------------------------------------------------------------------------
+Fundstelle (Methods, Sample Processing):
+  VORHER:  "The exact mix composition for 1 reaction can be seen in
+            \ref{PCR_Experimental_Setup}."
+  Das Label heißt aber  tab:PCR_Experimental_Setup  (mit "tab:").
+  Im PDF:  "... can be seen in ??."
+  NACHHER: "... can be seen in Table~\ref{tab:pcr-mastermix}."
+
+Merke: Der Verweis muss den Namen EXAKT so enthalten wie das Label, einschließlich
+Präfix und Groß-/Kleinschreibung.
+
+
+FEHLER 3: Falsches Wort vor dem Verweis
+--------------------------------------------------------------------------------
+Fundstelle (Discussion, Probe length effect):
+  VORHER:  "(cf.~Table \ref{tab:Assays_Overview}, Table \ref{fig:D907_D904_D920})"
+  Das zweite Label (fig:...) gehört zu einer ABBILDUNG, vor ihm steht aber "Table".
+  Im PDF steht dann "Table 4", obwohl Tabelle 4 etwas ganz anderes ist.
+  NACHHER: "(cf.~Table~\ref{tab:oligos-properties} and
+            Figure~\ref{fig:assay1-short-68C-gel-vergleich})"
+
+Außerdem inhaltlich prüfen: Der Satz spricht von den erwarteten 125 bp. Die
+Amplikongröße steht in der Tabelle "Oligos_Properties" (Spalte Amp. [bp]),
+nicht in "Assays_Overview" (dort stehen die Sequenzen).
+
+Wie man das Problem vermeidet: Das Präfix im Label und das Wort vor dem Verweis
+immer gemeinsam prüfen (fig: -> "Figure", tab: -> "Table"). Mit \autoref
+(Teil 5) schreibt LaTeX das Wort selbst und der Fehler kann nicht mehr passieren.
+
+
+FEHLER 4: Tabelle ohne Label kann nicht verwiesen werden
+--------------------------------------------------------------------------------
+Fundstelle (Results): Die Tabelle "Assay Performance Overview - Temperature &
+Matrix Sensitivity" hat \caption, aber KEIN \label.
+Im Text steht dagegen: "A full overview of the assays perfomance can be seen in
+Table \ref{tab:TaqMan_Full_Project_Overview})." - dieses Label gehört aber zur
+Tabelle "Genotyping Results", nicht zur Performance-Tabelle.
+
+  NACHHER (Tabelle):
+    \caption{Assay Performance Overview - Temperature \& Matrix Sensitivity}
+    \label{tab:assay-performance}
+  NACHHER (Text):
+    "An overview of the assay performance is given in
+     Table~\ref{tab:assay-performance}; the genotypes of all samples are listed
+     in Table~\ref{tab:genotyping-results}."
+  Dabei auch die überzählige schließende Klammer ")" hinter dem Verweis löschen.
+
+
+FEHLER 5: Doppelt vergebene Labels
+--------------------------------------------------------------------------------
+Fundstelle (Long Assay 2, 60 °C UND 68 °C):
+  \label{fig:D942_DQ2.2(-)_gDNA_FAM}       (kommt zweimal vor)
+  \label{fig:D942_DQ2.2(-)_gDNA_CY5}       (kommt zweimal vor)
+  \label{fig:D942_DQ2.2(-)_Genotype_60}    (im 68 °C-Block, Name sagt 60)
+  \label{fig:D942_DQ2.2(-)_qPCR_60}        (kommt zweimal vor)
+Ein Verweis auf eines dieser Labels landet bei der zuletzt definierten
+Abbildung. Wer auf die 60 °C-Abbildung verweisen will, bekommt womöglich die
+68 °C-Abbildung.
+
+  NACHHER: Temperatur und Variante in den Namen aufnehmen:
+    fig:assay2-long-60C-fam      fig:assay2-long-68C-fam
+    fig:assay2-long-60C-cy5      fig:assay2-long-68C-cy5
+    fig:assay2-long-60C-genotyp  fig:assay2-long-68C-genotyp
+
+
+FEHLER 6: Sonderzeichen in Labels
+--------------------------------------------------------------------------------
+Fundstelle: fig:D942_DQ2.2(-)_gDNA_FAM  enthält Punkt, Klammern, Bindestrich.
+Mit hyperref (Links im PDF) kann das zu Fehlern oder kaputten Links führen.
+  NACHHER: nur Kleinbuchstaben, Ziffern und Bindestrich:  fig:assay2-long-60C-fam
+  Dort, wo "DQ2.2(-)" gemeint ist, schreibt man das in die Caption, nicht ins Label.
+
+
+FEHLER 7: Abbildungen, die im Text nie erwähnt werden
+--------------------------------------------------------------------------------
+Im Quelltext gibt es keinen einzigen \ref auf
+  fig:Flowchart_Methods        (Methodenflussdiagramm)
+  fig:The Tag SNP Approach     (Abbildung in der Einleitung)
+  fig:D902_Gel                 (Gel Short Assay 1 bei 60 °C)
+  fig:D947_Gel                 (Gel zur Effizienzbestimmung)
+  die beiden R-Plots zur PCR-Effizienz (unnamed-chunk-1, efficiency-individual-mixes)
+Eine Abbildung ohne Verweis im Text fehlt der Zusammenhang: Der Leser weiß nicht,
+wann er sie ansehen soll.
+
+  Beispiel Einleitung, VORHER (Absatz endet ohne Hinweis auf die Abbildung):
+    "... The validation of these specific SNPs was conducted in a companion
+     research project by a co-worker."
+  NACHHER:
+    "... The theoretical approach is summarised in
+     Figure~\ref{fig:tag-snp-approach}. The validation of these specific SNPs
+     was conducted in a companion research project by a co-worker."
+
+  Beispiel Ergebnisse, Long Assay 2 Efficiency, VORHER (kein Hinweis auf den Plot):
+    "Lowering the (T_a) yielded results MDX122, the most used mix ..."
+  NACHHER:
+    "The PCR efficiency of the three mixes is shown in
+     Figure~\ref{fig:pcr-effizienz-mixe}; the individual data points are
+     given in Figure~\ref{fig:pcr-effizienz-einzeln} in the appendix."
+
+
+FEHLER 8: Beschriftung passt nicht zum Verweis
+--------------------------------------------------------------------------------
+Fundstelle (Long Assay 1, 68 °C):
+  Unterbild (b) hat das Label ..._CY5, trägt aber die Caption
+  "FAM channel ...". Verweist man im Text auf "den CY5-Kanal in Abbildung 12b",
+  sieht der Leser eine Abbildung, die laut Beschriftung FAM zeigt.
+  Fix: Caption an das Label und an den Bildinhalt anpassen (siehe auch
+  Grafiken_Tipps_Bachelorarbeit.txt, Punkt A4).
+
+
+FEHLER 9: Kurztitel stimmt nicht mit dem Titel überein
+--------------------------------------------------------------------------------
+Fundstelle: \caption[qPCR Analysis Results Long Assay 2 in gDNA at 68°C $T_a$ ]
+                    {Gel Electrophoresis Long Assay 2 at 68°C ($T_a$)}
+Der Text in eckigen Klammern erscheint im Abbildungsverzeichnis. Dort steht dann
+"qPCR Analysis ..." für ein Gelbild.
+  Fix: Kurztitel auf den Inhalt abstimmen oder weglassen.
+
+
+================================================================================
+TEIL 4: UMSETZUNG IN R MARKDOWN
+================================================================================
+
+4.1  Abbildung als R-Chunk (empfohlen)
+--------------------------------------------------------------------------------
+knitr erzeugt aus dem Chunk-Namen automatisch das Label "fig:<chunkname>".
+
+  ```{r gel-assay1-short-60C, fig.cap="Gelelektrophorese von Short Assay 1 bei 60 °C (gDNA).", out.width="80%"}
+  knitr::include_graphics("Pictures/Gele/gel-assay1-short-60C-gdna.png")
+  ```
+
+Verweis im Text (Rmd):
+
+  Abbildung\ \ref{fig:gel-assay1-short-60C} zeigt das Gel ...
+
+Hinweise:
+  - Chunk-Namen mit BINDESTRICHEN, nie mit Unterstrichen oder Leerzeichen.
+  - Der Chunk-Name ist das Label. Zwei Chunks dürfen nicht gleich heißen
+    (knitr bricht dann mit "duplicate label" ab, was hier hilfreich ist).
+  - Chunk-Namen beschreiben den Inhalt (assay1-short-60C), keine Laufnummern.
+
+
+4.2  Abbildung als LaTeX-Block direkt im Rmd (wie in der Forschungsarbeit)
+--------------------------------------------------------------------------------
+Hier schreibt man das Label selbst:
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gel-assay1-short-60C-gdna}
+    \caption{Gelelektrophorese von Short Assay 1 bei 60 °C (gDNA).}
+    \label{fig:gel-assay1-short-60C}
+  \end{figure}
+
+Bei Unterabbildungen hat JEDES Unterbild sein eigenes Label (nach seiner
+\caption) und die Gesamtabbildung ein weiteres (nach der Gesamt-\caption):
+
+  \begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+      \includegraphics[width=\textwidth]{qpcr-fam}
+      \caption{FAM-Kanal}\label{fig:assay2-60C-fam}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+      \includegraphics[width=\textwidth]{qpcr-cy5}
+      \caption{CY5-Kanal}\label{fig:assay2-60C-cy5}
+    \end{subfigure}
+    \caption{qPCR Long Assay 2 bei 60 °C.}\label{fig:assay2-60C}
+  \end{figure}
+
+Verweise darauf:
+  Abbildung~\ref{fig:assay2-60C}        -> "Abbildung 5"
+  Abbildung~\ref{fig:assay2-60C-fam}    -> "Abbildung 5a"   (subcaption ergänzt "a")
+  Abbildung~\ref{fig:assay2-60C-cy5}    -> "Abbildung 5b"
+
+
+4.3  Tabellen
+--------------------------------------------------------------------------------
+Selbstgeschriebene Tabelle: Label nach der \caption.
+
+  \begin{table}[H]
+    \centering
+    \caption{Zusammensetzung des PCR-Mastermixes.}
+    \label{tab:pcr-mastermix}
+    ...
+  \end{table}
+
+Tabelle aus R mit knitr::kable(): das Label entsteht aus dem Chunk-Namen als
+"tab:<chunkname>", sofern eine Caption angegeben ist.
+
+  ```{r genotyping-results}
+  knitr::kable(daten, booktabs = TRUE, caption = "Genotypen aller Proben.")
+  ```
+  Verweis:  Tabelle\ \ref{tab:genotyping-results}
+
+
+4.4  Gleichungen
+--------------------------------------------------------------------------------
+  \begin{equation}
+    N_t = N_0 \cdot (E + 1)^{C_q}
+    \label{eq:pcr-grundgleichung}
+  \end{equation}
+  Verweis:  Gleichung~\eqref{eq:pcr-grundgleichung}   -> "Gleichung (1)"
+  (\eqref setzt die Klammern selbst, nicht noch einmal Klammern hinzufügen.)
+
+
+4.5  Abschnitte
+--------------------------------------------------------------------------------
+Pandoc vergibt für jede Überschrift automatisch ein Label. In der
+Forschungsarbeit steht im Ergebnis z. B.
+  \section{Introduction}\label{introduction}
+  \subsection{Pathology of CD}\label{pathology-of-cd}
+Man kann ein eigenes Label festlegen:
+
+  # Material und Methoden {#sec-methoden}
+
+Verweis:  Abschnitt\ \ref{sec-methoden}   -> "Abschnitt 2"
+(Funktioniert, weil die angepassten \jsssec-Befehle \refstepcounter verwenden.)
+
+
+4.6  Fallen in R Markdown
+--------------------------------------------------------------------------------
+  1. Die Tilde ~ im Fließtext der Rmd ist Markdown-Syntax (Tiefstellung).
+     Eine einzelne ~ wird von Pandoc als \textasciitilde{} ausgegeben und
+     erzeugt eine sichtbare Tilde im PDF. Schreibe deshalb im Fließtext der Rmd
+        Abbildung\ \ref{fig:name}        (Backslash + Leerzeichen)
+     Pandoc macht daraus  Abbildung~\ref{fig:name}.
+     Innerhalb von \begin{figure}...-Blöcken, Tabellen und in fig.cap gilt
+     normales LaTeX, dort ist ~ richtig.
+     Kontrolle: In der erzeugten .tex nach "textasciitilde" suchen.
+
+  2. Die Bookdown-Schreibweise  \@ref(fig:name)  und  @fig:name  funktioniert
+     mit rticles::jss_article NICHT. Nur \ref{...} verwenden.
+
+  3. fig.cap und kable-Captions werden als LaTeX ausgegeben. Dort kein Markdown
+     (*kursiv*), sondern \textit{...} verwenden.
+
+  4. Label-Namen ohne Unterstrich, Punkt, Klammer, Leerzeichen.
+
+  5. Ein Label direkt hinter einer Caption eines knitr-Chunks nicht doppelt
+     setzen, es existiert schon aus dem Chunk-Namen.
+
+
+================================================================================
+TEIL 5: KOMFORT MIT \autoref
+================================================================================
+
+\autoref{...} (aus hyperref, ist durch jss.cls bereits geladen) setzt das Wort
+selbst. Dadurch kann Fehler 3 (falsches Wort) nicht mehr passieren.
+
+  Abbildung\ \ref{fig:gel-assay1}   statt   \autoref{fig:gel-assay1}
+  Ergebnis in beiden Fällen:        "Abbildung 3"  bzw.  "Figure 3"
+
+Die Wörter stellt man in JSS_Fixes.txt ein.
+
+  Für ein ENGLISCHES Dokument (Standard von hyperref, nichts nötig):
+    Figure, Table, Equation, Section
+
+  Für ein DEUTSCHES Dokument:
+
+  \AtBeginDocument{
+    \def\figureautorefname{Abbildung}
+    \def\subfigureautorefname{Abbildung}
+    \def\tableautorefname{Tabelle}
+    \def\equationautorefname{Gleichung}
+    \def\sectionautorefname{Abschnitt}
+    \def\subsectionautorefname{Abschnitt}
+    \def\subsubsectionautorefname{Abschnitt}
+  }
+
+Beispiele:
+  \autoref{fig:assay2-60C}        -> "Abbildung 5"
+  \autoref{fig:assay2-60C-fam}    -> "Abbildung 5a"
+  \autoref{tab:pcr-mastermix}     -> "Tabelle 3"
+  \autoref{sec-methoden}          -> "Abschnitt 2"
+
+Wichtig:
+  - \autoref entscheidet nach dem Label-TYP (nicht nach dem Präfix fig:/tab:),
+    daher kann das Wort nie falsch sein.
+  - In der Rmd direkt als \autoref{...} schreiben, ohne Tilde und ohne Wort.
+  - Bei Abschnitten bitte einmal im PDF kontrollieren (angepasste
+    Gliederungsbefehle in Table_of_Content.txt).
+  - Für Gleichungen weiter \eqref{...} verwenden.
+  - Entscheidet euch für EINE Schreibweise im ganzen Dokument:
+    entweder Wort~\ref{...} oder \autoref{...}.
+
+
+================================================================================
+TEIL 6: GUTE VERWEISSÄTZE (BEISPIELE AUS DER FORSCHUNGSARBEIT)
+================================================================================
+
+Ein Verweis nennt die Abbildung UND sagt, was man dort sieht. Er steht vor
+oder in dem Satz, der das Ergebnis beschreibt.
+
+Beispiel 1 (Results, Short Assay 1 bei 60 °C)
+  VORHER:  "To assess the amplification specificity, the PCR products were
+            analysed via gel electrophoresis. the gel displays the no template
+            control (NTC) lane ..."
+  NACHHER: "To assess the amplification specificity, the PCR products were
+            analysed via gel electrophoresis
+            (Figure~\ref{fig:assay1-short-60C-gel}). The gel displays the no
+            template control (NTC) lane and two gDNA samples in duplicates."
+
+Beispiel 2 (Results, Long Assay 1 bei 68 °C)
+  VORHER:  "All targeted samples, except NTC, in gDNA and blood yielded a
+            distinct main band at ~117 bp."          (kein Verweis)
+  NACHHER: "All targeted samples, except NTC, in gDNA and blood yielded a
+            distinct main band at ~117 bp (Figure~\ref{fig:assay1-long-68C-gel})."
+
+Beispiel 3 (Results, Genotypen)
+  VORHER:  "The genotypes match the Euro Immun HLADQ2/8 Array results."
+  NACHHER: "The genotypes match the Euro Immun HLADQ2/8 Array results
+            (Table~\ref{tab:genotyping-results})."
+
+Beispiel 4 (Methods, Flussdiagramm)
+  VORHER:  Das Flussdiagramm steht am Anfang von Material und Methoden,
+           ohne Satz im Text.
+  NACHHER: "An overview of the experimental workflow, including the
+            troubleshooting steps, is given in
+            Figure~\ref{fig:methoden-flussdiagramm}."
+
+Beispiel 5 (Teilabbildungen)
+  VORHER:  Caption: "Panels A) and B) show gDNA (sample 1) with and without
+           TaqMan probes, while panels C) and D) represent blood (sample 1)."
+           Die Buchstaben A) bis D) sind von Hand geschrieben und nicht
+           verknüpft.
+  NACHHER: Im Text direkt auf das Teilbild verweisen:
+           "... in gDNA (Figure~\ref{fig:assay1-short-68C-gdna-mit-sonde})
+            and in blood (Figure~\ref{fig:assay1-short-68C-blut-mit-sonde})."
+
+Beispiel 6 (Anhang)
+  Jede Anhang-Abbildung im Haupttext mindestens einmal nennen:
+  "The full gel images are shown in Figure~\ref{fig:anhang-assay1-gele}."
+
+Faustregel
+  Erst der Verweis, dann die Beschreibung. Kein Satz wie "Figure 3 shows a
+  figure", sondern "Figure 3 shows that only sample 1 produced a FAM signal."
+
+
+================================================================================
+TEIL 7: PRÜFEN, OB ALLE VERWEISE STIMMEN
+================================================================================
+
+Voraussetzung in der Rmd-YAML:  keep_tex: true  (ist gesetzt)
+
+(1) Unaufgelöste und doppelte Verweise im Log
+    log <- readLines("Bachelorarbeit_Bui_Chi_Simon_Minh/Bachelorarbeit_Bui_Chi_Simon_Minh.log")
+    grep("multiply defined|undefined|Reference .* undefined", log, value = TRUE)
+    Erwartung: keine Treffer.
+
+(2) Doppelte Labels in der .tex
+    tex <- readLines("Bachelorarbeit_Bui_Chi_Simon_Minh/Bachelorarbeit_Bui_Chi_Simon_Minh.tex")
+    lab <- unlist(regmatches(tex, gregexpr("\\\\label\\{[^}]*\\}", tex)))
+    lab[duplicated(lab)]
+    Erwartung: character(0)
+
+(3) Verweise, zu denen es kein Label gibt (Beispiel: Fehler 2)
+    refs  <- unlist(regmatches(tex, gregexpr("\\\\(auto|eq)?ref\\{[^}]*\\}", tex)))
+    refs  <- sub(".*\\{(.*)\\}", "\\1", refs)
+    labs  <- sub(".*\\{(.*)\\}", "\\1", lab)
+    setdiff(refs, labs)
+    Erwartung: character(0)
+
+(4) Abbildungen und Tabellen, die nie referenziert werden (Fehler 7)
+    fig_tab <- grep("^(fig|tab):", labs, value = TRUE)
+    setdiff(fig_tab, refs)
+    Erwartung: character(0)   (oder eine bewusst gewählte kurze Liste)
+
+(5) Versehentliche Tilde-Zeichen im PDF (Teil 4.6, Punkt 1)
+    grep("textasciitilde", tex, value = TRUE)
+
+(6) Im fertigen PDF
+    [ ] Kein "??" im Text
+    [ ] Vor jeder Nummer steht ein Wort (Abbildung / Tabelle / Gleichung)
+    [ ] Das Wort passt zum Ziel (keine Tabelle, die eine Abbildung ist)
+    [ ] Die verlinkte Nummer führt (Klick) zur richtigen Abbildung
+    [ ] Jede Abbildung und Tabelle wird im Text genannt
+
+
+================================================================================
+KURZE REGEL-ÜBERSICHT ZUM AUSDRUCKEN
+================================================================================
+
+  Label:        \label{fig:assay1-short-60C-gel}   nach \caption
+  Verweis:      Abbildung~\ref{fig:assay1-short-60C-gel}      (LaTeX-Block)
+                Abbildung\ \ref{fig:assay1-short-60C-gel}     (Rmd-Fließtext)
+                \autoref{fig:assay1-short-60C-gel}            (mit autoref)
+  Präfixe:      fig:  tab:  eq:  sec:
+  Namen:        nur Kleinbuchstaben, Ziffern, Bindestrich
+  Eindeutig:    jedes Label genau einmal
+  Im Text:      jede Abbildung/Tabelle mindestens einmal erwähnt
+
+================================================================================
+Ende der Datei
+================================================================================

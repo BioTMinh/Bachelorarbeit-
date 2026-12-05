@@ -1,0 +1,352 @@
+\documentclass[
+  nofooter]{jss}
+
+%% recommended packages
+\usepackage{orcidlink,thumbpdf,lmodern}
+
+\usepackage[utf8]{inputenc}
+
+\author{
+Bui Chi, Minh Simon\\Brandenburgische Technische Universität Cottbus --
+Senftenberg\\
+Attomol GmbH
+}
+\title{Genotyping of Celiac Disease-Associated SNPs (\textit{rs2395182},
+\textit{rs4713586}, and \textit{rs4639334}) via a Direct Blood PCR
+TaqMan® Endpoint Assay \medskip
+
+\small Genotypisierung von Zöliakie-assoziierten SNPs
+(\textit{rs2395182}, \textit{rs4713586} und \textit{rs7454108}) mittels
+eines direkten Blut-PCR-TaqMan-Endpoint-Assays}
+
+\Plainauthor{Bui Chi, Minh Simon}
+\Plaintitle{Genotyping of Celiac Disease-Associated SNPs (rs2395182,
+rs4713586, and rs7454108) Using LNA modified TaqMan® Endpoint Assay}
+\Shorttitle{TaqMan® SNP Genotyping for Celiac Disease}
+
+
+\Abstract{
+Come as you are
+}
+
+
+%% publication information
+%% \Volume{50}
+%% \Issue{9}
+%% \Month{June}
+%% \Year{2012}
+%% \Submitdate{}
+%% \Acceptdate{2012-06-04}
+
+\Address{
+    Bui Chi, Minh Simon\\
+    Brandenburgische Technische Universität Cottbus -- Senftenberg\\
+Attomol GmbH\\
+    03205 Calau\\
+Brandenburg\\
+Deutschland\\
+  E-mail: \email{buiminh@b-tu.com}\\
+  
+  }
+
+
+% tightlist command for lists without linebreak
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+% Tabellen 
+\usepackage{threeparttable}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabularx}
+
+
+% Positionierung 
+\usepackage{float}
+
+
+
+% Beschriftung
+\usepackage{caption}
+\usepackage{subcaption}
+
+
+
+% PDF Interaction
+\usepackage{pdfcomment}
+\usepackage{pdflscape}
+\usepackage{letltxmacro}
+
+
+% Fix colortbl/array 2026
+\makeatletter
+\providecommand\CT@row@color{}
+\providecommand\CT@cell@color{}
+\providecommand\CT@do@color{}
+\makeatother
+\floatstyle{plaintop}  % immer oben der Text, könnte verbessert werden ngl
+\restylefloat{table}    % bei tables ist der float immer irgendwie oben ka
+
+% -------------------------
+% PATHS
+\captionsetup[table]{position=top, skip=10pt}
+\graphicspath{{PicturesBachelorarbeit/}{PicturesBachelorarbeit/Gels/}{PicturesBachelorarbeit/PDF/}{Pictures/Schematics/}{Pictures/Visual/}}
+\usepackage{letltxmacro}
+
+
+
+%-----------
+% Picture Ratio
+
+ \setkeys{Gin}{keepaspectratio}
+
+
+
+
+
+
+% -------------------------
+% Seitenstil auf plain setzen
+\AtBeginDocument{
+  \pagestyle{plain}
+}
+
+% Umdefinierung der JSS-Sektionsbefehle ohne doppelte Bookmarks
+\makeatletter
+
+\renewcommand{\jsssec}[2][default]{%
+  \vskip \preXLskip%
+  % \pdfbookmark wurde entfernt, da addcontentsline + hyperref das übernehmen
+  \refstepcounter{section}%
+  \addcontentsline{toc}{section}{\protect\numberline{\thesection}#2}%
+  \centerline{\textbf{\Large \thesection. #2}} \nopagebreak
+  \vskip \postMskip \nopagebreak}
+
+\renewcommand{\jsssubsec}[2][default]{%
+  \vskip \preMskip%
+  \refstepcounter{subsection}%
+  \addcontentsline{toc}{subsection}{\protect\numberline{\thesubsection}#2}%
+  \textbf{\large \thesubsection. #2} \nopagebreak
+  \vskip \postSskip \nopagebreak}
+
+\renewcommand{\jsssubsubsec}[2][default]{%
+  \vskip \preSskip%
+  \refstepcounter{subsubsection}%
+  \addcontentsline{toc}{subsubsection}{\protect\numberline{\thesubsubsection}#2}%
+  {\large \textit{\thesubsubsection. #2}} \nopagebreak
+  \vskip \postSskip \nopagebreak}
+
+% Falls Sie Ebene 4 (####) auch im TOC haben wollen:
+\renewcommand{\jsssubsubsubsec}[2][default]{%
+  \vskip \preSskip%
+  \refstepcounter{paragraph}%
+  \addcontentsline{toc}{paragraph}{\protect\numberline{\theparagraph}#2}%
+  {\normalsize \theparagraph. #2} \nopagebreak
+  \vskip \postSskip \nopagebreak}
+
+
+
+
+
+
+
+
+
+\newcommand{\Matrikelnummer}[1]{\def\@Matrikelnummer{#1}}
+\newcommand{\Einreichungsdatum}[1]{\def\@Einreichungsdatum{#1}}
+\newcommand{\ExternerGutachter}[1]{\def\@ExternerGutachter{#1}}
+\newcommand{\InternerGutachter}[1]{\def\@InternerGutachter{#1}}
+\Matrikelnummer{5005926}
+\Einreichungsdatum{xxx/xx/xxx}
+\ExternerGutachter{Anna Hansch}
+\InternerGutachter{Prof. Dr. Julia von Maltzahn}
+
+
+
+\begin{document}
+
+
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+
+\section{Introduction}\label{introduction}
+
+The Human Leukocyte Antigen (HLA)
+
+\section{LNA-Technology}\label{lna-technology}
+
+The modification of nucleic acids as an effort to increase binding
+affinity is widely employed to overcome limitations of unmodified
+oligonucleotides. The modification of the sugar ring , nucleobase or the
+phosphodiester backbone are possible ways to achieve the increase of
+thermal stability. The linking of
+2\('\)-\textit{O},4\('\)-\textit{C}-methylene in a ribonucleotide
+allowed that derivative to harbor the mentioned properties of interest.
+This bridge locks the RNA analog in the 3' endo confirmation. Presence
+of LNA in oligonucleotides enhances thermal stability and specificity of
+hybridization. However whether the driving force of these properties are
+of entropic or enthalpic nature, is yet to be
+answered\citep{owczarzyStabilityMismatchDiscrimination2011}. This
+modified nucleobase has already found a broad range of application in
+diagnostics, mRNA suppression
+\citep{petersenLNAVersatileTool2003, chenLNAGapmerAntisense2025} and
+even serves therapeutical outlooks
+\citep{kimDrugDiscoveryPerspectives2023}. The technology has shown
+promising solutions for troubleshoots in labratory diagnostics. Samples
+containing difficult media for quantitative polymerase chain reactions
+(qPCR) can be improved by an introduction of LNA bases into the
+oligonucleotides. These chimeric oligonucleotides are described as
+mixmers
+\citep{petersenLNAVersatileTool2003, kurreckDesignAntisenseOligonucleotides2002}.
+Beyond standard mixmers, there are other approaches such as LNA-Clamps
+\citep{schatzLNAclampPCRSensitivenNachweis}. It also showcases promising
+improvements for single nucleotide polymorphism genoytpying via Taq-Man
+Probes
+\citep{mouritzenSingleNucleotidePolymorphism2003, youDesignLNAProbes2006, simeonovSingleNucleotidePolymorphism}.
+These Locked Nucleic Acids (LNA) exhibit high thermal stability upon
+hybridziation\citep{mouritzenSingleNucleotidePolymorphism2003}.
+
+\section{Direct Blood PCR}\label{direct-blood-pcr}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[page=1, trim=1.2cm 6cm 2cm 2cm, clip, width=0.85\textwidth]{PicturesBachelorarbeit/PDF/Bachelorarbeit Powerpoint Bildbearbeiter.pdf}
+  \caption{Structure of LNA (left), DNA (middle) and RNA (right) adapted from \citet{mouritzenSingleNucleotidePolymorphism2003}}
+  \label{fig:LNA_Structure}
+\end{figure}
+
+\section{Methods}\label{methods}
+
+\subsection{Instruments and Equipment}\label{instruments-and-equipment}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Equipment - detailed Inventory}
+    \label{tab:Equipment_Overview}
+    \begin{minipage}{\linewidth}
+        \centering
+        \scalebox{0.75}{%
+            \begin{threeparttable}
+                \begin{tabular}{lll}
+                \toprule
+                \textbf{Type} & \textbf{Device/Material} & \textbf{Manufacturer} \\
+                \midrule
+                Thermocycler & AriaMX Realtime PCR System & Agilent\textregistered \\
+                \midrule
+                \multirow{3}{*}{Centrifuge} & Mini Spin & Eppendorf \\
+                                           & Minicentrifuge Sprout & Biozym\textregistered \\
+                                           & C1000 Perfect Spin PCR Plate Spinner & Peqlab\textregistered \\
+                \midrule
+                \multirow{3}{*}{Shaker} & MS1 Minishaker & IKA \\
+                                       & MS2 Minishaker & IKA \\
+                                       & Lab Dancer & IKA \\
+                \midrule
+                96 Well Plate & 0.1 ml 8 Transformer Plate, white & Biozym\textregistered \\
+                \midrule
+                UV Transilluminator & TFX-20-M & Peqlab\textregistered \\
+                \midrule
+                Camera & Stylus TG-4 & Stylus \\
+                \midrule
+                Power Supply & Powerpack 200 & Biorad \\
+                \midrule
+                Scale / Balance & PS2100 R2 & Radwag \\
+                \midrule
+                Electrophoresis Chamber & Model: 40-0706 & Peqlab\textregistered \\
+                \midrule
+                Pipette & N/A & \makecell[l]{starlab, ROTH\textregistered, \\ eppendorf\textregistered, \\ Thermo Fischer Scientific} \\
+                \midrule
+                \multirow{2}{*}{Pipette Tips} & 100\textmu l Ultra Point Graduated Filter Tip, Refill & starlab \\
+                                             & 10/20\textmu l XL Graduated Filter Tip, Refill & starlab \\
+                \bottomrule
+                \end{tabular}
+            \end{threeparttable}
+        }
+    \end{minipage}
+\end{table}
+
+\subsection{Reagents}\label{reagents}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Reagents - detailed Inventory}
+    \label{tab:Reagents_Overview}
+    \begin{minipage}{\linewidth}
+        \centering
+        \resizebox{\linewidth}{!}{%
+            \begin{threeparttable}
+                \begin{tabular}{lllll}
+                \toprule
+                \textbf{Type} & \textbf{Reagent} & \textbf{Company} & \textbf{Storage} & \textbf{Article Number} \\
+                \midrule
+                \multirow{2}{*}{Water} & Distilled Water & Fleischhacker GmbH & 4°C & REF5942063 \\
+                                       & PCR $H_2O$ & Attomol & RT & REF38 \\
+                \midrule
+                \multirow{3}{*}{\makecell[l]{PCR \\ Mastermix}} & Lyo-Ready\texttrademark{} Genotyping Direct qPCR Blood 4x & Meridian Bioscience & -20°C & MDX128 \\
+                                               & Lyo-Ready\texttrademark{} Genotyping Direct qPCR Blood 4x & Meridian Bioscience & -20°C & MDX122 \\
+                                               & Lyo-Ready PCR Master Mix CM01 2x & AptoGene & -20°C & CM01 \\
+                \midrule
+                Agarose & Agarose SERVA Wide Range & SERVA & RT & 11406.02 \\
+                DNA-Ladder & HyperLadder 100 & Bioline & 4°C & BIO-33030 \\
+                Ethidiumbromide & Ethidiumbromide & ROTH\textregistered & 4°C & 2218.1 \\
+                TBE & ROTIPHORESE\textregistered 5x TBE-Puffer & ROTH\textregistered & 4°C & 1L9K.1 \\
+                Loading Buffer & 6x Gel Loading Buffer & Attomol & 4°C & REF103 \\
+                \bottomrule
+                \end{tabular}
+                \begin{tablenotes}
+                    \small
+                    \item \textbf{Article Number}: These identifiers refer to the manufacturer's internal tracking nomenclature for quality control or identification of a specific product line.
+                    \item \textbf{PCR $H_2O$} is nuclease free water.
+                    \item \textbf{PCR Mastermix} CM01 and MDX128 were only used in the experiment determining the efficiency of Long Assay 2
+                \end{tablenotes}
+            \end{threeparttable}
+        }
+    \end{minipage}
+\end{table}
+\newpage
+
+\subsection{LNA Probe Design}\label{lna-probe-design}
+
+To achieve the highest discrimnatory results it is best advised the
+neighbouring nucleobases of the missmatch to be LNA. However, this only
+applies if the missmatch is not a pyrimidine base. It is heavily
+suggested, to avoid G\textgreater T missmatches
+\citep{youDesignLNAProbes2006}, however later findings also add
+C\textgreater A as missmatches that negatively impact the discriminatory
+power of oligonucleotides. Despite the discrimanatory power of
+C\textgreater A- being lower compared to G\textgreater T missmatches, it
+is still advised to avoid
+them\citep{owczarzyStabilityMismatchDiscrimination2011}. Tomita-Sudo and
+colleques found out that the LNA poistion in mixmers should be in the
+centre of the oligonucleotide. Terminal substitutions of DNA to LNA are
+less effective. Not only might be the reduction of terminally placed
+LNAs due to the fraying of the terminals, but also especially the 3'
+terminal reduction because of the LNA not being able to modify the
+neighboring 3' adjacent nucleotide
+\citep{tomitasudoPositionDependentStabilizationDNA2026}.
+
+The estimation of the addition in Tm is OligoAnalyzer of Integrated DNA
+Technologies was used.
+
+Following these findings as rough guidelines
+
+\section{Results}\label{results}
+
+\subsection{}\label{section}
+
+\newpage
+\appendix
+
+\renewcommand\refname{Primers and Probes}
+\bibliography{BachelorarbeitLiteratur.bib}
+
+
+
+\end{document}

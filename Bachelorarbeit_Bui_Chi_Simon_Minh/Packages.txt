@@ -1,0 +1,31 @@
+% Tabellen 
+\usepackage{threeparttable}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabularx}
+
+
+% Positionierung 
+\usepackage{float}
+
+
+
+% Beschriftung
+\usepackage{caption}
+\usepackage{subcaption}
+
+
+
+% PDF Interaction
+\usepackage{pdfcomment}
+\usepackage{pdflscape}
+\usepackage{letltxmacro}
+
+
+% Fix colortbl/array 2026
+\makeatletter
+\providecommand\CT@row@color{}
+\providecommand\CT@cell@color{}
+\providecommand\CT@do@color{}
+\makeatother

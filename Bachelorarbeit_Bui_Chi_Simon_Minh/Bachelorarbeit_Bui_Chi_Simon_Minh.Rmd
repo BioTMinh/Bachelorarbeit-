@@ -1,0 +1,234 @@
+---
+title:
+  formatted: "Genotyping of Celiac Disease-Associated SNPs (\\textit{rs2395182}, \\textit{rs4713586},
+    and \\textit{rs4639334}) via a Direct Blood PCR TaqMan® Endpoint Assay\n\\medskip\n\n\\small
+    Genotypisierung von Zöliakie-assoziierten SNPs (\\textit{rs2395182}, \\textit{rs4713586}
+    und \\textit{rs7454108}) mittels eines direkten Blut-PCR-TaqMan-Endpoint-Assays\n"
+  plain: "Genotyping of Celiac Disease-Associated SNPs (rs2395182, rs4713586, and
+    rs7454108) Using LNA modified TaqMan® Endpoint Assay"
+  short: TaqMan® SNP Genotyping for Celiac Disease
+author:
+- name: Bui Chi, Minh Simon
+  affiliation: |
+    | Brandenburgische Technische Universität Cottbus – Senftenberg
+    | Attomol GmbH
+  address: |
+    | 03205 Calau
+    | Brandenburg
+    | Deutschland
+  email: "\\email{buiminh@b-tu.com}"
+documentclass: jss
+output:
+  rticles::jss_article:
+    keep_tex: true
+    includes:
+      in_header: [Packages.txt, JSS_Fixes.txt, Table of Content.txt, Metadaten.txt]
+  html_document:
+    df_print: paged
+  word_document: default
+  pdf_document: default
+header-includes:
+  - \Matrikelnummer{5005926}
+  - \Einreichungsdatum{xxx/xx/xxx}
+  - \ExternerGutachter{Anna Hansch}
+  - \InternerGutachter{Prof. Dr. Julia von Maltzahn}
+classoption: nofooter
+bibliography: BachelorarbeitLiteratur.bib
+abstract: "Come as you are"
+---
+
+```{r,setup, include=FALSE, echo=FALSE}
+packages <- c(
+  "knitr", "ggplot2", "xml2", "xtable", "float", 
+  "papaja", "rticles", "tidyverse", "rmarkdown", 
+  "latexpdf", "tinytex", "msaR", "BiocManager", "rlang", "ggDNAvis", "magick","readxl"
+)
+
+
+packages <- unique(packages)
+
+# Installation & Laden der Pakete
+for (p in packages) {
+  if (!require(p, character.only = TRUE)) {
+    install.packages(p, dependencies = TRUE)
+    library(p, character.only = TRUE)
+  }
+}
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("msaR")
+
+```
+
+```{r, include=FALSE, echo=FALSE}
+
+# Labeling Register Helfer
+
+label_register <- function(pfad = NULL) {
+  if (is.null(pfad)) {
+    kand <- list.files(".", pattern = "\\.tex$", recursive = TRUE, full.names = TRUE)
+    kand <- kand[!grepl("figure-latex|_files", kand)]
+    if (length(kand) == 0) stop("Keine .tex gefunden. Zuerst knitten (keep_tex: true) und getwd() prüfen.")
+    pfad <- kand[which.max(file.mtime(kand))]      # die zuletzt geänderte
+    message("Verwende: ", pfad)
+  }
+  tex <- readLines(pfad, warn = FALSE, encoding = "UTF-8")
+
+  m  <- regmatches(tex, gregexpr("\\\\label\\{[^}]*\\}", tex))
+  df <- data.frame(zeile = rep(seq_along(tex), lengths(m)),
+                   label = sub("\\\\label\\{(.*)\\}", "\\1", unlist(m)))
+  df$typ <- ifelse(grepl("^[a-z]+:", df$label), sub(":.*", "", df$label), "andere")
+
+  refs <- unlist(regmatches(tex, gregexpr("\\\\(?:auto|eq)?ref\\{[^}]*\\}", tex, perl = TRUE)))
+  refs <- sub(".*\\{(.*)\\}", "\\1", refs)
+
+  df$verwendet <- vapply(df$label, function(x) sum(refs == x), numeric(1))
+  df$doppelt   <- duplicated(df$label) | duplicated(df$label, fromLast = TRUE)
+  attr(df, "ohne_ziel") <- setdiff(refs, df$label)
+  df
+}
+
+reg <- label_register()
+View(reg[reg$typ %in% c("fig", "tab", "eq", "sec"), ])
+reg[reg$doppelt, ]
+reg[reg$verwendet == 0 & reg$typ %in% c("fig", "tab"), ]
+attr(reg, "ohne_ziel")
+```
+
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+# Introduction
+
+The Human Leukocyte Antigen (HLA)
+
+# LNA-Technology
+
+The modification of nucleic acids as an effort to increase binding affinity is widely employed to overcome limitations of unmodified oligonucleotides. The modification of the sugar ring , nucleobase or the phosphodiester backbone are possible ways to achieve the increase of thermal stability. The linking of 2$'$-\textit{O},4$'$-\textit{C}-methylene in a ribonucleotide allowed that derivative to harbor the mentioned properties of interest. This bridge locks the RNA analog in the 3' endo confirmation. Presence of LNA in oligonucleotides enhances thermal stability and specificity of hybridization. However whether the driving force of these properties are of entropic or enthalpic nature, is yet to be answered[@owczarzyStabilityMismatchDiscrimination2011]. This modified nucleobase has already found a broad range of application in diagnostics, mRNA suppression [@petersenLNAVersatileTool2003; @chenLNAGapmerAntisense2025] and even serves therapeutical outlooks [@kimDrugDiscoveryPerspectives2023]. The technology has shown promising solutions for troubleshoots in labratory diagnostics. Samples containing difficult media for quantitative polymerase chain reactions (qPCR) can be improved by an introduction of LNA bases into the oligonucleotides. These chimeric oligonucleotides are described as mixmers [@petersenLNAVersatileTool2003; @kurreckDesignAntisenseOligonucleotides2002]. Beyond standard mixmers, there are other approaches such as LNA-Clamps [@schatzLNAclampPCRSensitivenNachweis]. It also showcases promising improvements for single nucleotide polymorphism genoytpying via Taq-Man Probes [@mouritzenSingleNucleotidePolymorphism2003; @youDesignLNAProbes2006; @simeonovSingleNucleotidePolymorphism]. These Locked Nucleic Acids (LNA) exhibit high thermal stability upon hybridziation[@mouritzenSingleNucleotidePolymorphism2003].
+
+# Direct Blood PCR
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[page=1, trim=1.2cm 6cm 2cm 2cm, clip, width=0.85\textwidth]{PicturesBachelorarbeit/PDF/Bachelorarbeit Powerpoint Bildbearbeiter.pdf}
+  \caption{Structure of LNA (left), DNA (middle) and RNA (right) adapted from \citet{mouritzenSingleNucleotidePolymorphism2003}}
+  \label{fig:LNA_Structure}
+\end{figure}
+
+# Methods
+
+## Instruments and Equipment
+
+\begin{table}[htbp]
+    \centering
+    \caption{Equipment - detailed Inventory}
+    \label{tab:Equipment_Overview}
+    \begin{minipage}{\linewidth}
+        \centering
+        \scalebox{0.75}{%
+            \begin{threeparttable}
+                \begin{tabular}{lll}
+                \toprule
+                \textbf{Type} & \textbf{Device/Material} & \textbf{Manufacturer} \\
+                \midrule
+                Thermocycler & AriaMX Realtime PCR System & Agilent\textregistered \\
+                \midrule
+                \multirow{3}{*}{Centrifuge} & Mini Spin & Eppendorf \\
+                                           & Minicentrifuge Sprout & Biozym\textregistered \\
+                                           & C1000 Perfect Spin PCR Plate Spinner & Peqlab\textregistered \\
+                \midrule
+                \multirow{3}{*}{Shaker} & MS1 Minishaker & IKA \\
+                                       & MS2 Minishaker & IKA \\
+                                       & Lab Dancer & IKA \\
+                \midrule
+                96 Well Plate & 0.1 ml 8 Transformer Plate, white & Biozym\textregistered \\
+                \midrule
+                UV Transilluminator & TFX-20-M & Peqlab\textregistered \\
+                \midrule
+                Camera & Stylus TG-4 & Stylus \\
+                \midrule
+                Power Supply & Powerpack 200 & Biorad \\
+                \midrule
+                Scale / Balance & PS2100 R2 & Radwag \\
+                \midrule
+                Electrophoresis Chamber & Model: 40-0706 & Peqlab\textregistered \\
+                \midrule
+                Pipette & N/A & \makecell[l]{starlab, ROTH\textregistered, \\ eppendorf\textregistered, \\ Thermo Fischer Scientific} \\
+                \midrule
+                \multirow{2}{*}{Pipette Tips} & 100\textmu l Ultra Point Graduated Filter Tip, Refill & starlab \\
+                                             & 10/20\textmu l XL Graduated Filter Tip, Refill & starlab \\
+                \bottomrule
+                \end{tabular}
+            \end{threeparttable}
+        }
+    \end{minipage}
+\end{table}
+
+## Reagents
+
+\begin{table}[htbp]
+    \centering
+    \caption{Reagents - detailed Inventory}
+    \label{tab:Reagents_Overview}
+    \begin{minipage}{\linewidth}
+        \centering
+        \resizebox{\linewidth}{!}{%
+            \begin{threeparttable}
+                \begin{tabular}{lllll}
+                \toprule
+                \textbf{Type} & \textbf{Reagent} & \textbf{Company} & \textbf{Storage} & \textbf{Article Number} \\
+                \midrule
+                \multirow{2}{*}{Water} & Distilled Water & Fleischhacker GmbH & 4°C & REF5942063 \\
+                                       & PCR $H_2O$ & Attomol & RT & REF38 \\
+                \midrule
+                \multirow{3}{*}{\makecell[l]{PCR \\ Mastermix}} & Lyo-Ready\texttrademark{} Genotyping Direct qPCR Blood 4x & Meridian Bioscience & -20°C & MDX128 \\
+                                               & Lyo-Ready\texttrademark{} Genotyping Direct qPCR Blood 4x & Meridian Bioscience & -20°C & MDX122 \\
+                                               & Lyo-Ready PCR Master Mix CM01 2x & AptoGene & -20°C & CM01 \\
+                \midrule
+                Agarose & Agarose SERVA Wide Range & SERVA & RT & 11406.02 \\
+                DNA-Ladder & HyperLadder 100 & Bioline & 4°C & BIO-33030 \\
+                Ethidiumbromide & Ethidiumbromide & ROTH\textregistered & 4°C & 2218.1 \\
+                TBE & ROTIPHORESE\textregistered 5x TBE-Puffer & ROTH\textregistered & 4°C & 1L9K.1 \\
+                Loading Buffer & 6x Gel Loading Buffer & Attomol & 4°C & REF103 \\
+                \bottomrule
+                \end{tabular}
+                \begin{tablenotes}
+                    \small
+                    \item \textbf{Article Number}: These identifiers refer to the manufacturer's internal tracking nomenclature for quality control or identification of a specific product line.
+                    \item \textbf{PCR $H_2O$} is nuclease free water.
+                    \item \textbf{PCR Mastermix} CM01 and MDX128 were only used in the experiment determining the efficiency of Long Assay 2
+                \end{tablenotes}
+            \end{threeparttable}
+        }
+    \end{minipage}
+\end{table}
+\newpage
+
+## LNA Probe Design
+
+To achieve the highest discrimnatory results it is best advised the neighbouring nucleobases of the missmatch to be LNA. However, this only applies if the missmatch is not a pyrimidine base. It is heavily suggested, to avoid G\>T missmatches [@youDesignLNAProbes2006], however later findings also add C\>A as missmatches that negatively impact the discriminatory power of oligonucleotides. Despite the discrimanatory power of C\>A- being lower compared to G\>T missmatches, it is still advised to avoid them[@owczarzyStabilityMismatchDiscrimination2011]. Tomita-Sudo and colleques found out that the LNA poistion in mixmers should be in the centre of the oligonucleotide. Terminal substitutions of DNA to LNA are less effective. Not only might be the reduction of terminally placed LNAs due to the fraying of the terminals, but also especially the 3' terminal reduction because of the LNA not being able to modify the neighboring 3' adjacent nucleotide [@tomitasudoPositionDependentStabilizationDNA2026].
+
+The estimation of the addition in Tm is OligoAnalyzer of Integrated DNA Technologies was used.
+
+Following these findings as rough guidelines
+
+
+
+# Results 
+
+## 
+
+
+
+
+
+
+\newpage
+\appendix
+
+# Primers and Probes 

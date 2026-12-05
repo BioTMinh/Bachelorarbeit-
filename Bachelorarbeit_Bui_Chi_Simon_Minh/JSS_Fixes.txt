@@ -1,0 +1,67 @@
+\floatstyle{plaintop}  % immer oben der Text, könnte verbessert werden ngl
+\restylefloat{table}    % bei tables ist der float immer irgendwie oben ka
+
+% -------------------------
+% PATHS
+\captionsetup[table]{position=top, skip=10pt}
+\graphicspath{{PicturesBachelorarbeit/}{PicturesBachelorarbeit/Gels/}{PicturesBachelorarbeit/PDF/}{Pictures/Schematics/}{Pictures/Visual/}}
+\usepackage{letltxmacro}
+
+
+
+%-----------
+% Picture Ratio
+
+ \setkeys{Gin}{keepaspectratio}
+
+
+
+
+
+
+% -------------------------
+% Seitenstil auf plain setzen
+\AtBeginDocument{
+  \pagestyle{plain}
+}
+
+% Umdefinierung der JSS-Sektionsbefehle ohne doppelte Bookmarks
+\makeatletter
+
+\renewcommand{\jsssec}[2][default]{%
+  \vskip \preXLskip%
+  % \pdfbookmark wurde entfernt, da addcontentsline + hyperref das übernehmen
+  \refstepcounter{section}%
+  \addcontentsline{toc}{section}{\protect\numberline{\thesection}#2}%
+  \centerline{\textbf{\Large \thesection. #2}} \nopagebreak
+  \vskip \postMskip \nopagebreak}
+
+\renewcommand{\jsssubsec}[2][default]{%
+  \vskip \preMskip%
+  \refstepcounter{subsection}%
+  \addcontentsline{toc}{subsection}{\protect\numberline{\thesubsection}#2}%
+  \textbf{\large \thesubsection. #2} \nopagebreak
+  \vskip \postSskip \nopagebreak}
+
+\renewcommand{\jsssubsubsec}[2][default]{%
+  \vskip \preSskip%
+  \refstepcounter{subsubsection}%
+  \addcontentsline{toc}{subsubsection}{\protect\numberline{\thesubsubsection}#2}%
+  {\large \textit{\thesubsubsection. #2}} \nopagebreak
+  \vskip \postSskip \nopagebreak}
+
+% Falls Sie Ebene 4 (####) auch im TOC haben wollen:
+\renewcommand{\jsssubsubsubsec}[2][default]{%
+  \vskip \preSskip%
+  \refstepcounter{paragraph}%
+  \addcontentsline{toc}{paragraph}{\protect\numberline{\theparagraph}#2}%
+  {\normalsize \theparagraph. #2} \nopagebreak
+  \vskip \postSskip \nopagebreak}
+
+
+
+
+
+
+
+
